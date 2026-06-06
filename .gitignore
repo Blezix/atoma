@@ -1,0 +1,12 @@
+node_modules/
+dist/
+storybook-static/
+*.tsbuildinfo
+.vscode/
+.idea/
+.DS_Store
+.env*
+*.log
+npm-debug.log*
+pnpm-debug.log*
+coverage/
