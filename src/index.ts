@@ -1,14 +1,22 @@
 // Components
-export { Button } from './components';
-export type { ButtonProps, ButtonOwnProps } from './components';
+export { Button, Card, CollapsibleCard } from './components';
+export type {
+  ButtonProps,
+  ButtonOwnProps,
+  CardProps,
+  CardOwnProps,
+  CollapsibleCardProps,
+  CollapsibleCardOwnProps,
+} from './components';
 
 // Primitives
-export { FadeIn, SlideIn, ScaleIn } from './primitives';
+export { FadeIn, SlideIn, ScaleIn, AnimateHeight } from './primitives';
 export type {
   FadeInProps,
   SlideInProps,
   SlideDirection,
   ScaleInProps,
+  AnimateHeightProps,
   PrimitiveProps,
   PrimitiveTrigger,
 } from './primitives';
