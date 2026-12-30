@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MotionConfig } from 'framer-motion';
 import { AtomaProvider } from '../../theme';
 import { LoadingProvider } from '../../context/LoadingContext';
 import { Button } from '../Button';
 import { Card } from './Card';
 
 function renderWithTheme(ui: React.ReactElement) {
-  return render(
-    <AtomaProvider>
-      <MotionConfig reducedMotion="always">{ui}</MotionConfig>
-    </AtomaProvider>,
-  );
+  return render(<AtomaProvider>{ui}</AtomaProvider>);
 }
 
 describe('Card', () => {
@@ -81,21 +76,20 @@ describe('Card', () => {
     expect(screen.getByTestId('custom-skeleton')).toBeInTheDocument();
   });
 
-  it('crossfades back to content when loading ends', async () => {
+  it('fades back to content when loading ends, but not on the first render', () => {
     const { rerender } = renderWithTheme(
       <Card loading title="Title">
         Body text
       </Card>,
     );
+    expect(document.querySelector('[data-animate]')).toBeNull();
     rerender(
       <AtomaProvider>
-        <MotionConfig reducedMotion="always">
-          <Card loading={false} title="Title">
-            Body text
-          </Card>
-        </MotionConfig>
+        <Card loading={false} title="Title">
+          Body text
+        </Card>
       </AtomaProvider>,
     );
-    expect(await screen.findByText('Body text')).toBeInTheDocument();
+    expect(screen.getByText('Body text').closest('[data-animate="true"]')).not.toBeNull();
   });
 });

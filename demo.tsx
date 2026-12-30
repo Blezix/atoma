@@ -13,12 +13,15 @@ import {
   Button,
   Card,
   CollapsibleCard,
+  ConfirmModal,
   FadeIn,
   IconButton,
   Input,
+  Modal,
   ScaleIn,
   Select,
   SlideIn,
+  Status,
   useColorMode,
   type AtomaColors,
 } from './src';
@@ -391,9 +394,7 @@ function CardDemo({ loading }: { loading: boolean }) {
           title="With media"
           subheader="Avatar, action and image"
           avatar={<Avatar>A</Avatar>}
-          headerAction={
-            <IconButton icon={<EllipsisVertical />} label="Settings" />
-          }
+          headerAction={<IconButton icon={<EllipsisVertical />} label="Settings" />}
           image={image}
           imageAlt="Placeholder"
           actions={<Button size="small">Share</Button>}
@@ -424,7 +425,7 @@ function CollapsibleCardDemo({ loading }: { loading: boolean }) {
           actions={<Button size="small">Save</Button>}
           sx={cardSx}
         >
-          Collapsible content.
+          <Input label="Note" hint="Collapsing the card keeps the text" />
         </CollapsibleCard>
         <CollapsibleCard loading={loading} title="Collapsed" defaultExpanded={false} sx={cardSx}>
           Collapsible content.
@@ -444,6 +445,134 @@ function CollapsibleCardDemo({ loading }: { loading: boolean }) {
           </Button>
         </Stack>
       </Row>
+    </Section>
+  );
+}
+
+const databaseStatuses = [
+  { name: 'Quote', color: '#7C3AED' },
+  { name: 'Yellow', color: '#FACC15' },
+  { name: 'Navy', color: '#1E3A8A' },
+  { name: 'Mint', color: '#A7F3D0' },
+  { name: 'White', color: '#FFFFFF' },
+  { name: 'Black', color: '#000000' },
+  { name: 'No color', color: null },
+];
+
+function StatusDemo({ loading }: { loading: boolean }) {
+  return (
+    <Section title="Status">
+      {(['plain', 'soft'] as const).map((variant) => (
+        <Stack key={variant} spacing={1.5}>
+          <Row>
+            {(['success', 'warning', 'error', 'info', 'primary', 'accent'] as const).map((color) => (
+              <Status key={color} variant={variant} color={color} loading={loading}>
+                {color}
+              </Status>
+            ))}
+          </Row>
+          <Row>
+            {databaseStatuses.map(({ name, color }) => (
+              <Status key={name} variant={variant} color={color} loading={loading}>
+                {name}
+              </Status>
+            ))}
+            <Status variant={variant} color="info" loading={loading} sx={{ width: 140 }}>
+              Waiting for the client to reply
+            </Status>
+          </Row>
+        </Stack>
+      ))}
+    </Section>
+  );
+}
+
+type ModalName = 'form' | 'delete' | 'loading' | 'long';
+
+function ModalDemo() {
+  const [open, setOpen] = useState<ModalName>();
+  const [busy, setBusy] = useState(false);
+  const [currency, setCurrency] = useState('PLN');
+  const close = () => setOpen(undefined);
+
+  const save = () => {
+    setBusy(true);
+    setTimeout(() => {
+      setBusy(false);
+      close();
+    }, 1500);
+  };
+
+  return (
+    <Section title="Modal, ConfirmModal">
+      <Row>
+        <Button variant="outlined" onClick={() => setOpen('form')}>
+          Form
+        </Button>
+        <Button variant="outlined" onClick={() => setOpen('loading')}>
+          Loading
+        </Button>
+        <Button variant="outlined" onClick={() => setOpen('long')}>
+          Long content
+        </Button>
+        <Button variant="outlined" color="error" onClick={() => setOpen('delete')}>
+          Confirm
+        </Button>
+      </Row>
+      <Modal
+        open={open === 'form'}
+        onClose={close}
+        title="Edit client"
+        onSubmit={save}
+        busy={busy}
+        actionsStart={
+          <Button color="error" disabled={busy} onClick={() => setOpen('delete')}>
+            Delete
+          </Button>
+        }
+        actions={
+          <>
+            <Button disabled={busy} onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" loading={busy}>
+              Save
+            </Button>
+          </>
+        }
+      >
+        <Stack spacing={2}>
+          <Input label="Company" required autoFocus />
+          <Input label="Email" type="email" />
+          <Select label="Currency" options={currencies} value={currency} onChange={setCurrency} />
+        </Stack>
+      </Modal>
+      <Modal open={open === 'loading'} onClose={close} title="Client details" loading>
+        Never shown here.
+      </Modal>
+      <Modal
+        open={open === 'long'}
+        onClose={close}
+        title="Terms"
+        actions={<Button onClick={close}>Got it</Button>}
+      >
+        {Array.from({ length: 30 }, (_, i) => (
+          <Typography key={i} gutterBottom>
+            Paragraph {i + 1}. The header and footer stay in place while the text scrolls.
+          </Typography>
+        ))}
+      </Modal>
+      <ConfirmModal
+        open={open === 'delete'}
+        onClose={close}
+        onConfirm={save}
+        title="Delete the client?"
+        confirmLabel="Delete"
+        color="error"
+        busy={busy}
+      >
+        Their notes and files will be deleted too. This cannot be undone.
+      </ConfirmModal>
     </Section>
   );
 }
@@ -494,6 +623,8 @@ function Demo(props: PaletteProps) {
         <SelectDemo />
         <CardDemo loading={loading} />
         <CollapsibleCardDemo loading={loading} />
+        <StatusDemo loading={loading} />
+        <ModalDemo />
         <PrimitivesDemo />
       </Stack>
     </Container>

@@ -2,22 +2,13 @@
 
 import { forwardRef } from 'react';
 import MuiCard from '@mui/material/Card';
-import CardHeader from '@mui/material/CardHeader';
-import CardMedia from '@mui/material/CardMedia';
-import CardContent from '@mui/material/CardContent';
 import CardActions from '@mui/material/CardActions';
+import CardMedia from '@mui/material/CardMedia';
 import Skeleton from '@mui/material/Skeleton';
 import { LoadingProvider, useLoading } from '../../context/LoadingContext';
 import { Slot } from '../../utils/Slot';
+import { Content, Header } from './Card.parts';
 import type { CardProps } from './Card.types';
-
-const contentSkeletonFallback = (
-  <>
-    <Skeleton variant="text" />
-    <Skeleton variant="text" />
-    <Skeleton variant="text" width="60%" />
-  </>
-);
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   {
@@ -45,27 +36,14 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     <MuiCard {...rest} ref={ref} aria-busy={loading || undefined}>
       <LoadingProvider loading={loading}>
         {hasHeader && (
-          <Slot
+          <Header
             loading={loading}
-            skeleton={
-              <CardHeader
-                avatar={
-                  avatar != null ? (
-                    <Skeleton variant="circular" width={40} height={40} />
-                  ) : undefined
-                }
-                action={
-                  headerAction != null ? (
-                    <Skeleton variant="circular" width={32} height={32} />
-                  ) : undefined
-                }
-                title={title != null ? <Skeleton variant="text" width="45%" /> : undefined}
-                subheader={subheader != null ? <Skeleton variant="text" width="30%" /> : undefined}
-              />
-            }
-          >
-            <CardHeader avatar={avatar} action={headerAction} title={title} subheader={subheader} />
-          </Slot>
+            title={title}
+            subheader={subheader}
+            avatar={avatar}
+            action={headerAction}
+            actionSize={38}
+          />
         )}
         {image != null && (
           <Slot
@@ -75,18 +53,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
             <CardMedia component="img" image={image} alt={imageAlt} height={imageHeight} />
           </Slot>
         )}
-        {children != null &&
-          (contentSkeleton === null ? (
-            // Explicit opt-out: children stay mounted and skeletonize via LoadingContext.
-            <CardContent>{children}</CardContent>
-          ) : (
-            <Slot
-              loading={loading}
-              skeleton={<CardContent>{contentSkeleton ?? contentSkeletonFallback}</CardContent>}
-            >
-              <CardContent>{children}</CardContent>
-            </Slot>
-          ))}
+        {children != null && (
+          <Content
+            loading={loading}
+            skeleton={contentSkeleton}
+            divided={hasHeader && image == null}
+          >
+            {children}
+          </Content>
+        )}
         {actions != null && <CardActions>{actions}</CardActions>}
       </LoadingProvider>
     </MuiCard>

@@ -1,5 +1,15 @@
 // Components
-export { Button, IconButton, Input, Select, Card, CollapsibleCard } from './components';
+export {
+  Button,
+  IconButton,
+  Input,
+  Select,
+  Card,
+  CollapsibleCard,
+  Modal,
+  ConfirmModal,
+  Status,
+} from './components';
 export type {
   ButtonProps,
   ButtonOwnProps,
@@ -15,6 +25,13 @@ export type {
   CardOwnProps,
   CollapsibleCardProps,
   CollapsibleCardOwnProps,
+  ModalProps,
+  ModalOwnProps,
+  ConfirmModalProps,
+  ConfirmModalOwnProps,
+  StatusProps,
+  StatusOwnProps,
+  StatusPaletteColor,
 } from './components';
 
 // Primitives

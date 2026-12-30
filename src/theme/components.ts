@@ -1,4 +1,4 @@
-import type { ThemeOptions } from '@mui/material/styles';
+import { keyframes, type ThemeOptions } from '@mui/material/styles';
 
 const paletteColors = ['primary', 'secondary', 'success', 'warning', 'error', 'info'] as const;
 const shade = (color: string, name: string) => `var(--atoma-palette-${color}-${name})`;
@@ -7,6 +7,8 @@ const fade = (color: string, percent: number) =>
 
 const EASE = 'cubic-bezier(.2, .8, .2, 1)';
 const restingShadow = '0 1px 2px var(--button-shadow), inset 0 1px 0 rgba(255, 255, 255, .14)';
+
+const dialogIn = keyframes({ from: { opacity: 0, transform: 'translateY(8px) scale(.96)' } });
 
 // `main` can be too light to read as text, so links and buttons without a fill use `text`.
 export const components: ThemeOptions['components'] = {
@@ -27,6 +29,74 @@ export const components: ThemeOptions['components'] = {
       },
     },
   },
+  MuiCard: {
+    styleOverrides: {
+      root: {
+        border: '1px solid var(--atoma-palette-divider)',
+        borderRadius: 'calc(var(--atoma-shape-borderRadius) * 1.5)',
+      },
+    },
+    variants: [
+      {
+        // Cards that ask for an elevation keep the MUI shadow.
+        props: ({ elevation, raised }) => elevation === undefined && !raised,
+        style: { boxShadow: '0 1px 2px rgba(0, 0, 0, .05)', backgroundImage: 'none' },
+      },
+    ],
+  },
+  MuiCardHeader: {
+    styleOverrides: {
+      root: { padding: '14px 16px' },
+      title: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.4 },
+      subheader: { fontSize: '0.8125rem', lineHeight: 1.4 },
+      avatar: { marginRight: 12 },
+      content: { minWidth: 0 },
+      // A button in the corner does not make the header taller than its text.
+      action: { alignSelf: 'center', margin: '-6px -6px -6px 12px' },
+    },
+  },
+  MuiCardContent: {
+    styleOverrides: { root: { padding: 16, '&:last-child': { paddingBottom: 16 } } },
+  },
+  MuiCardActions: { styleOverrides: { root: { padding: '0 16px 16px' } } },
+  MuiDialog: {
+    styleOverrides: {
+      paper: {
+        backgroundImage: 'none',
+        animation: `${dialogIn} .22s ${EASE}`,
+        '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        '&:not(.MuiDialog-paperFullScreen)': {
+          border: '1px solid var(--atoma-palette-divider)',
+          borderRadius: 'calc(var(--atoma-shape-borderRadius) * 2)',
+          boxShadow: '0 16px 40px -12px rgba(0, 0, 0, .28)',
+          '@media (max-width: 600px)': {
+            width: 'calc(100% - 32px)',
+            maxWidth: 'calc(100% - 32px)',
+            maxHeight: 'calc(100% - 32px)',
+            margin: 16,
+          },
+        },
+      },
+    },
+  },
+  MuiDialogTitle: {
+    styleOverrides: {
+      root: {
+        padding: '14px 16px',
+        fontSize: '1rem',
+        fontWeight: 500,
+        lineHeight: 1.4,
+        overflowWrap: 'anywhere',
+      },
+    },
+  },
+  MuiDialogContent: {
+    styleOverrides: {
+      root: { padding: 16 },
+      dividers: { padding: 16, '&:last-child': { borderBottom: 0 } },
+    },
+  },
+  MuiDialogActions: { styleOverrides: { root: { padding: '12px 16px' } } },
   MuiButton: {
     defaultProps: { disableRipple: true },
     variants: [

@@ -152,6 +152,17 @@ function createRoles(main: string, surfaces: string[], scheme: Scheme) {
   };
 }
 
+/** Shades of a single color from outside the theme, such as a status color from a database. */
+export function createTone(color: string, scheme: Scheme) {
+  const { l, c, h } = toOklch(color);
+  if (Number.isNaN(l)) throw new Error(`Unknown color: ${color}`);
+  // Keeps the color visible on the page: not too dark in dark mode, not white in light mode.
+  const lightness = scheme === 'dark' ? Math.max(l, 0.62) : Math.min(l, 0.88);
+  const main = lightness === l ? color : fromOklch({ l: lightness, c, h });
+  const { soft, softText } = createRoles(main, [], scheme);
+  return { main, soft, softText };
+}
+
 /** Fills in the shades missing from each color, so it also covers colors set by hand in `theme`. */
 export function addColorRoles(palette: PaletteOptions, scheme: Scheme): PaletteOptions {
   const { background } = { ...palettes[scheme], ...palette };
