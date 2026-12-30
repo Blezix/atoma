@@ -5,8 +5,8 @@ import CardContent from '@mui/material/CardContent';
 import CardActions from '@mui/material/CardActions';
 import IconButton from '@mui/material/IconButton';
 import Skeleton from '@mui/material/Skeleton';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { LoadingProvider, useLoading } from '../../context/LoadingContext';
 import { Slot } from '../../utils/Slot';
 import { AnimateHeight } from '../../primitives/AnimateHeight';
@@ -66,7 +66,7 @@ export const CollapsibleCard = forwardRef<HTMLDivElement, CollapsibleCardProps>(
           animate={{ rotate: expanded ? 180 : 0 }}
           transition={{ duration: reduced ? 0 : 0.2 }}
         >
-          <ExpandMoreIcon />
+          <ChevronDown />
         </motion.span>
       </IconButton>
     );

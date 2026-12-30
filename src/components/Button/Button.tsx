@@ -9,9 +9,8 @@ import {
 } from 'react';
 import MuiButton from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import CheckIcon from '@mui/icons-material/Check';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Check, CircleAlert } from 'lucide-react';
 import { useTheme } from '@mui/material/styles';
 import type { AtomaTheme } from '../../theme/ThemeProvider';
 import { useLoading } from '../../context/LoadingContext';
@@ -106,10 +105,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       content = <CircularProgress size={18} color="inherit" thickness={5} />;
       break;
     case 'success':
-      content = <CheckIcon fontSize="small" />;
+      content = <Check size={20} />;
       break;
     case 'error':
-      content = <ErrorOutlineIcon fontSize="small" />;
+      content = <CircleAlert size={20} />;
       break;
     case 'confirm':
       content = confirmLabel;
