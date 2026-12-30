@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
-import { ThemeProvider } from '../../theme/ThemeProvider';
+import { AtomaProvider } from '../../theme';
 import { LoadingProvider } from '../../context/LoadingContext';
 import { Button } from '../Button';
 import { Card } from './Card';
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(
-    <ThemeProvider>
+    <AtomaProvider>
       <MotionConfig reducedMotion="always">{ui}</MotionConfig>
-    </ThemeProvider>,
+    </AtomaProvider>,
   );
 }
 
@@ -88,13 +88,13 @@ describe('Card', () => {
       </Card>,
     );
     rerender(
-      <ThemeProvider>
+      <AtomaProvider>
         <MotionConfig reducedMotion="always">
           <Card loading={false} title="Title">
             Body text
           </Card>
         </MotionConfig>
-      </ThemeProvider>,
+      </AtomaProvider>,
     );
     expect(await screen.findByText('Body text')).toBeInTheDocument();
   });

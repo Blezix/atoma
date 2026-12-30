@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useState, type MouseEvent } from 'react';
 import MuiCard from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';

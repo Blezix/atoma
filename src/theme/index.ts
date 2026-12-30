@@ -1,5 +1,10 @@
-export { ThemeProvider, atomaTheme } from './ThemeProvider';
-export type { AtomaTheme, ThemeProviderProps } from './ThemeProvider';
+export { AtomaProvider } from './AtomaProvider';
+export type { AtomaProviderProps } from './AtomaProvider';
+export { AtomaScript } from './AtomaScript';
+export { useColorMode } from './useColorMode';
+export type { ColorMode, UseColorModeResult } from './useColorMode';
+export type { AtomaColors, ColorValue } from './colors';
+export type { AtomaTheme, AtomaThemeOptions, LinkComponent } from './theme';
 export { motionPresets, resolveTransition, toVariants } from './motion';
 export type {
   MotionPresets,
@@ -8,5 +13,3 @@ export type {
   DurationName,
   EasingName,
 } from './motion';
-export { radii, spacing } from './tokens';
-export type { Radii, Spacing } from './tokens';

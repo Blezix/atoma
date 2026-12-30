@@ -23,24 +23,27 @@ export type {
 
 // Theme
 export {
-  ThemeProvider,
-  atomaTheme,
+  AtomaProvider,
+  AtomaScript,
+  useColorMode,
   motionPresets,
   resolveTransition,
   toVariants,
-  radii,
-  spacing,
 } from './theme';
 export type {
+  AtomaColors,
+  AtomaProviderProps,
   AtomaTheme,
-  ThemeProviderProps,
+  AtomaThemeOptions,
+  LinkComponent,
+  ColorMode,
+  ColorValue,
+  UseColorModeResult,
   MotionPresets,
   MotionVariant,
   SpringName,
   DurationName,
   EasingName,
-  Radii,
-  Spacing,
 } from './theme';
 
 // Context

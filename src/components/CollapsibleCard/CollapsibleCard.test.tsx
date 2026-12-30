@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
-import { ThemeProvider } from '../../theme/ThemeProvider';
+import { AtomaProvider } from '../../theme';
 import { Button } from '../Button';
 import { CollapsibleCard } from './CollapsibleCard';
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(
-    <ThemeProvider>
+    <AtomaProvider>
       <MotionConfig reducedMotion="always">{ui}</MotionConfig>
-    </ThemeProvider>,
+    </AtomaProvider>,
   );
 }
 
