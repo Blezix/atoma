@@ -1,15 +1,15 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
-import { ThemeProvider } from '../../theme/ThemeProvider';
+import { AtomaProvider } from '../../theme';
 import { LoadingProvider } from '../../context/LoadingContext';
 import { Button } from './Button';
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(
-    <ThemeProvider>
+    <AtomaProvider>
       <MotionConfig reducedMotion="always">{ui}</MotionConfig>
-    </ThemeProvider>,
+    </AtomaProvider>,
   );
 }
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import MuiCard from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';

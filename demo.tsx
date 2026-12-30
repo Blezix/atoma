@@ -3,18 +3,21 @@ import { createRoot } from 'react-dom/client';
 import Avatar from '@mui/material/Avatar';
 import Container from '@mui/material/Container';
 import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { EllipsisVertical } from 'lucide-react';
 import {
   AnimateHeight,
+  AtomaProvider,
   Button,
   Card,
   CollapsibleCard,
   FadeIn,
   ScaleIn,
   SlideIn,
-  ThemeProvider,
+  useColorMode,
+  type AtomaColors,
 } from './src';
 
 const image = 'https://picsum.photos/seed/atoma/600/300';
@@ -36,6 +39,70 @@ function Row({ children }: { children: ReactNode }) {
     <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {children}
     </Stack>
+  );
+}
+
+const palettes: Record<string, AtomaColors | undefined> = {
+  default: undefined,
+  violet: { accent: '#7C3AED', base: '#64748B' },
+  green: { accent: '#16A34A', base: '#78716C' },
+  yellow: { accent: '#FACC15' },
+};
+
+type PaletteProps = {
+  palette: string;
+  onPaletteChange: (palette: string) => void;
+};
+
+const modes = ['light', 'dark', 'system'] as const;
+
+function ThemeDemo({ palette, onPaletteChange }: PaletteProps) {
+  const { mode, setMode } = useColorMode();
+
+  return (
+    <Section title="Theme">
+      <Row>
+        {modes.map((name) => (
+          <Button
+            key={name}
+            variant={mode === name ? 'contained' : 'outlined'}
+            aria-pressed={mode === name}
+            onClick={() => setMode(name)}
+          >
+            {name}
+          </Button>
+        ))}
+      </Row>
+      <Row>
+        {Object.keys(palettes).map((name) => (
+          <Button
+            key={name}
+            variant={palette === name ? 'contained' : 'outlined'}
+            aria-pressed={palette === name}
+            onClick={() => onPaletteChange(name)}
+          >
+            {name}
+          </Button>
+        ))}
+      </Row>
+      <Row>
+        <Button variant="contained" color="error">
+          Error
+        </Button>
+        <Button variant="contained" color="success">
+          Success
+        </Button>
+        <Button variant="contained" color="warning">
+          Warning
+        </Button>
+      </Row>
+      <Typography>
+        Body text with a <Link href="#link">link</Link>.{' '}
+        <Typography component="span" color="textSecondary">
+          Secondary text: zażółć gęślą jaźń.
+        </Typography>
+      </Typography>
+    </Section>
   );
 }
 
@@ -199,7 +266,7 @@ function PrimitivesDemo() {
   );
 }
 
-function Demo() {
+function Demo(props: PaletteProps) {
   const [loading, setLoading] = useState(false);
 
   return (
@@ -213,6 +280,7 @@ function Demo() {
             {loading ? 'Finish loading' : 'Start loading'}
           </Button>
         </Row>
+        <ThemeDemo {...props} />
         <ButtonDemo />
         <CardDemo loading={loading} />
         <CollapsibleCardDemo loading={loading} />
@@ -222,8 +290,14 @@ function Demo() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <ThemeProvider>
-    <Demo />
-  </ThemeProvider>,
-);
+function App() {
+  const [palette, setPalette] = useState('default');
+
+  return (
+    <AtomaProvider colors={palettes[palette]}>
+      <Demo palette={palette} onPaletteChange={setPalette} />
+    </AtomaProvider>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

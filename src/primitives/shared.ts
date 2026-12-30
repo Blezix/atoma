@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Transition } from 'framer-motion';
 import { useTheme } from '@mui/material/styles';
-import type { AtomaTheme } from '../theme/ThemeProvider';
+import type { AtomaTheme } from '../theme/theme';
 import { resolveTransition, type EasingName } from '../theme/motion';
 
 export type PrimitiveTrigger = 'mount' | 'scroll' | 'manual';

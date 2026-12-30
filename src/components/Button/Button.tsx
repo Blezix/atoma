@@ -1,3 +1,5 @@
+'use client';
+
 import {
   forwardRef,
   useCallback,
@@ -12,7 +14,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, CircleAlert } from 'lucide-react';
 import { useTheme } from '@mui/material/styles';
-import type { AtomaTheme } from '../../theme/ThemeProvider';
+import type { AtomaTheme } from '../../theme/theme';
 import { useLoading } from '../../context/LoadingContext';
 import type { ButtonProps } from './Button.types';
 
