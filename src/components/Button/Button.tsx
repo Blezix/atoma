@@ -6,19 +6,20 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent,
-  type ReactNode,
 } from 'react';
-import MuiButton from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, CircleAlert } from 'lucide-react';
-import { useTheme } from '@mui/material/styles';
-import type { AtomaTheme } from '../../theme/theme';
 import { useLoading } from '../../context/LoadingContext';
+import { Label, Labels, Root, Status } from './Button.styles';
 import type { ButtonProps } from './Button.types';
 
-type ButtonState = 'idle' | 'loading' | 'success' | 'error' | 'confirm';
+const statusIcons = {
+  loading: <CircularProgress size={18} color="inherit" thickness={5} />,
+  success: <Check size={20} />,
+  error: <CircleAlert size={20} />,
+};
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -32,19 +33,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     errorResetMs = 2000,
     onSuccessAutoReset,
     onErrorAutoReset,
-    pressScale = 0.97,
+    pressScale,
     disabled,
     onClick,
     children,
-    fullWidth,
+    style,
     ...rest
   },
   ref,
 ) {
   const ctxLoading = useLoading();
   const loading = loadingProp ?? ctxLoading ?? false;
-  const theme = useTheme<AtomaTheme>();
-  const reduced = useReducedMotion();
 
   const [confirming, setConfirming] = useState(false);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,15 +67,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     return () => clearTimeout(t);
   }, [error, errorResetMs, onErrorAutoReset]);
 
-  const resolvedState: ButtonState = loading
-    ? 'loading'
-    : success
-      ? 'success'
-      : error
-        ? 'error'
-        : confirming
-          ? 'confirm'
-          : 'idle';
+  const status = loading ? 'loading' : success ? 'success' : error ? 'error' : undefined;
 
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
@@ -99,73 +90,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     [confirmable, confirming, confirmTimeoutMs, disabled, loading, onClick],
   );
 
-  const isInteractionDisabled = disabled || loading;
-
-  let content: ReactNode;
-  switch (resolvedState) {
-    case 'loading':
-      content = <CircularProgress size={18} color="inherit" thickness={5} />;
-      break;
-    case 'success':
-      content = <Check size={20} />;
-      break;
-    case 'error':
-      content = <CircleAlert size={20} />;
-      break;
-    case 'confirm':
-      content = confirmLabel;
-      break;
-    default:
-      content = children;
-  }
-
-  const wrapperAnimate =
-    resolvedState === 'error' && !reduced ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 };
-
   return (
-    <motion.span
-      style={{
-        display: fullWidth ? 'block' : 'inline-block',
-        width: fullWidth ? '100%' : undefined,
-      }}
-      animate={wrapperAnimate}
-      transition={{ duration: reduced ? 0 : 0.4 }}
-      whileTap={isInteractionDisabled || reduced ? undefined : { scale: pressScale }}
+    <Root
+      {...rest}
+      ref={ref}
+      style={{ '--button-press-scale': pressScale, ...style } as CSSProperties}
+      disabled={disabled || loading}
+      data-status={status}
+      aria-busy={loading || undefined}
+      aria-live={status ? 'polite' : undefined}
+      onClick={handleClick}
     >
-      <MuiButton
-        {...rest}
-        ref={ref}
-        fullWidth={fullWidth}
-        disabled={isInteractionDisabled}
-        aria-busy={loading || undefined}
-        aria-live={loading || success || error ? 'polite' : undefined}
-        onClick={handleClick}
-      >
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-            minWidth: '1ch',
-          }}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={resolvedState}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={
-                reduced ? { duration: 0 } : { duration: 0.15, ...theme.motion.spring.snappy }
-              }
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-            >
-              {content}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      </MuiButton>
-    </motion.span>
+      <Labels>
+        <Label data-visible={!status && !confirming} aria-hidden={confirming || undefined}>
+          {children}
+        </Label>
+        {confirmable && (
+          <Label data-visible={!status && confirming} aria-hidden={!confirming || undefined}>
+            {confirmLabel}
+          </Label>
+        )}
+      </Labels>
+      {status && (
+        <Status key={status} aria-hidden>
+          {statusIcons[status]}
+        </Status>
+      )}
+    </Root>
   );
 });

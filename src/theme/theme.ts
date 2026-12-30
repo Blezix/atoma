@@ -10,6 +10,7 @@ import {
   type ColorRoles,
   type Scheme,
 } from './colors';
+import { components } from './components';
 import { COLOR_MODE_ATTRIBUTE } from './constants';
 import { motionPresets, type MotionPresets } from './motion';
 
@@ -43,9 +44,6 @@ export type AtomaThemeOptions = Omit<ThemeOptions, 'palette' | 'cssVariables'>;
 /** Gets `href`, so a router link that expects `to` needs a small adapter. */
 export type LinkComponent = ElementType<{ href: string }>;
 
-const paletteColors = ['primary', 'secondary', 'success', 'warning', 'error', 'info'] as const;
-const textColor = (color: string) => `var(--atoma-palette-${color}-text)`;
-
 const baseOptions: ThemeOptions = {
   cssVariables: { cssVarPrefix: 'atoma', colorSchemeSelector: COLOR_MODE_ATTRIBUTE },
   colorSchemes: {
@@ -58,24 +56,7 @@ const baseOptions: ThemeOptions = {
     fontWeightLight: 400,
     button: { textTransform: 'none' },
   },
-  // MUI colors links and buttons without a fill with `main`, which can be too light to read.
-  components: {
-    MuiLink: {
-      variants: paletteColors.map((color) => ({
-        props: { color },
-        style: { color: textColor(color) },
-      })),
-    },
-    MuiButton: {
-      variants: paletteColors.map((color) => ({
-        props: { color },
-        style: {
-          '--variant-textColor': textColor(color),
-          '--variant-outlinedColor': textColor(color),
-        },
-      })),
-    },
-  },
+  components,
   motion: motionPresets,
 };
 

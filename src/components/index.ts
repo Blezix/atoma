@@ -1,5 +1,11 @@
 export { Button } from './Button';
 export type { ButtonProps, ButtonOwnProps } from './Button';
+export { IconButton } from './IconButton';
+export type { IconButtonProps, IconButtonOwnProps } from './IconButton';
+export { Input } from './Input';
+export type { InputProps, InputOwnProps } from './Input';
+export { Select } from './Select';
+export type { SelectObjectProps, SelectOption, SelectProps, SelectValue } from './Select';
 export { Card } from './Card';
 export type { CardProps, CardOwnProps } from './Card';
 export { CollapsibleCard } from './CollapsibleCard';

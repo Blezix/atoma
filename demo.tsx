@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
-import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { EllipsisVertical } from 'lucide-react';
+import { Copy, Download, EllipsisVertical, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   AnimateHeight,
   AtomaProvider,
@@ -14,7 +14,10 @@ import {
   Card,
   CollapsibleCard,
   FadeIn,
+  IconButton,
+  Input,
   ScaleIn,
+  Select,
   SlideIn,
   useColorMode,
   type AtomaColors,
@@ -157,14 +160,21 @@ function AsyncButton({ outcome }: { outcome: 'success' | 'error' }) {
 function ButtonDemo() {
   return (
     <Section title="Button">
-      <Row>
-        <Button variant="contained">Contained</Button>
-        <Button variant="outlined">Outlined</Button>
-        <Button variant="text">Text</Button>
-        <Button variant="contained" disabled>
-          Disabled
-        </Button>
-      </Row>
+      {(['contained', 'outlined', 'text'] as const).map((variant) => (
+        <Row key={variant}>
+          {(['primary', 'secondary', 'success', 'warning', 'error'] as const).map((color) => (
+            <Button key={color} variant={variant} color={color}>
+              {color}
+            </Button>
+          ))}
+          <Button variant={variant} disabled>
+            disabled
+          </Button>
+          <Button variant={variant} startIcon={<Download size={16} />}>
+            with icon
+          </Button>
+        </Row>
+      ))}
       <Row>
         <Button variant="contained" size="small">
           Small
@@ -196,6 +206,179 @@ function ButtonDemo() {
   );
 }
 
+function IconButtonDemo() {
+  return (
+    <Section title="IconButton">
+      {(['text', 'outlined', 'contained'] as const).map((variant) => (
+        <Row key={variant}>
+          <IconButton variant={variant} icon={<Pencil />} label="Edit" />
+          <IconButton variant={variant} icon={<Copy />} label="Duplicate" color="primary" />
+          <IconButton variant={variant} icon={<Trash2 />} label="Delete" color="error" />
+          <IconButton variant={variant} icon={<Copy />} label="Disabled" disabled />
+          <IconButton variant={variant} icon={<Copy />} label="Loading" loading />
+        </Row>
+      ))}
+      <Row>
+        <IconButton variant="contained" size="small" icon={<Plus />} label="Small" />
+        <IconButton variant="contained" size="medium" icon={<Plus />} label="Medium" />
+        <IconButton variant="contained" size="large" icon={<Plus />} label="Large" />
+        <IconButton variant="contained" color="default" icon={<Plus />} label="Neutral" />
+      </Row>
+    </Section>
+  );
+}
+
+function InputDemo() {
+  const [query, setQuery] = useState('');
+  const [email, setEmail] = useState('jan@');
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <Section title="Input">
+      <Box
+        sx={{ display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
+      >
+        <Input label="Company" hint="As in the register" required loading={loading} />
+        <Input
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={/.@./.test(email) ? undefined : 'Enter a full address'}
+          loading={loading}
+        />
+        <Input label="Password" type="password" defaultValue="secret" loading={loading} />
+        <Input
+          label="Search"
+          placeholder="Name or number"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          start={<Search />}
+          end={query && <IconButton icon={<X />} label="Clear" onClick={() => setQuery('')} />}
+          loading={loading}
+        />
+        <Input label="Amount" inputMode="decimal" defaultValue="1200" end="zł" loading={loading} />
+        <Input label="Disabled" defaultValue="Cannot be changed" disabled loading={loading} />
+        <Input label="Note" multiline rows={2} placeholder="Grows with text" loading={loading} />
+      </Box>
+      <Row>
+        <Input aria-label="Small" size="small" placeholder="Small" />
+        <Input aria-label="Medium" placeholder="Medium" />
+        <Input aria-label="Large" size="large" placeholder="Large" />
+        <Button variant="outlined" onClick={() => setLoading((value) => !value)}>
+          Toggle field loading
+        </Button>
+      </Row>
+    </Section>
+  );
+}
+
+const currencies = [
+  { value: 'PLN', label: 'Złoty' },
+  { value: 'EUR', label: 'Euro' },
+  { value: 'USD', label: 'Dollar', disabled: true },
+];
+
+const users = [
+  { id: 1, name: 'Anna Nowak', email: 'anna@example.com' },
+  { id: 2, name: 'Jan Kowalski', email: 'jan@example.com' },
+  { id: 3, name: 'Ewa Lis', email: 'ewa@example.com' },
+  { id: 4, name: 'Piotr Zieliński', email: 'piotr@example.com' },
+  { id: 5, name: 'Maria Wójcik', email: 'maria@example.com' },
+  { id: 6, name: 'Tomasz Mazur', email: 'tomasz@example.com' },
+  { id: 7, name: 'Zofia Krawczyk', email: 'zofia@example.com' },
+  { id: 8, name: 'Adam Dudek', email: 'adam@example.com' },
+  { id: 9, name: 'Julia Pawlak', email: 'julia@example.com' },
+  { id: 10, name: 'Marek Sikora', email: 'marek@example.com' },
+];
+
+function SelectDemo() {
+  const [currency, setCurrency] = useState('PLN');
+  const [owner, setOwner] = useState<number | null>(2);
+  const [team, setTeam] = useState<number[]>([1, 3]);
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <Section title="Select">
+      <Box
+        sx={{ display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}
+      >
+        <Select
+          label="Currency"
+          hint="Basic options"
+          options={currencies}
+          value={currency}
+          onChange={setCurrency}
+          loading={loading}
+        />
+        <Select
+          label="Owner"
+          hint="Own objects, searchable and clearable"
+          options={users}
+          getOptionValue={(user) => user.id}
+          getOptionLabel={(user) => user.name}
+          renderOption={(user) => (
+            <>
+              <Avatar sx={{ width: 24, height: 24, fontSize: 12 }}>{user.name[0]}</Avatar>
+              <span>
+                {user.name}
+                <Typography variant="caption" color="textSecondary" component="div">
+                  {user.email}
+                </Typography>
+              </span>
+            </>
+          )}
+          searchable
+          clearable
+          placeholder="Choose a person"
+          value={owner}
+          onChange={setOwner}
+          loading={loading}
+        />
+        <Select
+          label="Team"
+          multiple
+          searchable
+          clearable
+          placeholder="Add people"
+          options={users}
+          getOptionValue={(user) => user.id}
+          getOptionLabel={(user) => user.name}
+          value={team}
+          onChange={setTeam}
+          loading={loading}
+        />
+        <Select
+          label="Required"
+          required
+          error="Choose a currency"
+          placeholder="Choose"
+          options={currencies}
+          value={null}
+          loading={loading}
+        />
+        <Select label="Disabled" disabled options={currencies} value="EUR" loading={loading} />
+        <Select label="Empty" options={[]} value={null} loading={loading} />
+      </Box>
+      <Row>
+        {(['small', 'medium', 'large'] as const).map((size) => (
+          <Select
+            key={size}
+            aria-label={size}
+            size={size}
+            options={currencies}
+            value={currency}
+            onChange={setCurrency}
+          />
+        ))}
+        <Button variant="outlined" onClick={() => setLoading((value) => !value)}>
+          Toggle select loading
+        </Button>
+      </Row>
+    </Section>
+  );
+}
+
 function CardDemo({ loading }: { loading: boolean }) {
   return (
     <Section title="Card">
@@ -209,9 +392,7 @@ function CardDemo({ loading }: { loading: boolean }) {
           subheader="Avatar, action and image"
           avatar={<Avatar>A</Avatar>}
           headerAction={
-            <IconButton aria-label="Settings">
-              <EllipsisVertical />
-            </IconButton>
+            <IconButton icon={<EllipsisVertical />} label="Settings" />
           }
           image={image}
           imageAlt="Placeholder"
@@ -308,6 +489,9 @@ function Demo(props: PaletteProps) {
         </Row>
         <ThemeDemo {...props} />
         <ButtonDemo />
+        <IconButtonDemo />
+        <InputDemo />
+        <SelectDemo />
         <CardDemo loading={loading} />
         <CollapsibleCardDemo loading={loading} />
         <PrimitivesDemo />

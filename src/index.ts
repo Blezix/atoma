@@ -1,8 +1,16 @@
 // Components
-export { Button, Card, CollapsibleCard } from './components';
+export { Button, IconButton, Input, Select, Card, CollapsibleCard } from './components';
 export type {
   ButtonProps,
   ButtonOwnProps,
+  IconButtonProps,
+  IconButtonOwnProps,
+  InputProps,
+  InputOwnProps,
+  SelectObjectProps,
+  SelectOption,
+  SelectProps,
+  SelectValue,
   CardProps,
   CardOwnProps,
   CollapsibleCardProps,

@@ -1,16 +1,11 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MotionConfig } from 'framer-motion';
 import { AtomaProvider } from '../../theme';
 import { LoadingProvider } from '../../context/LoadingContext';
 import { Button } from './Button';
 
 function renderWithTheme(ui: React.ReactElement) {
-  return render(
-    <AtomaProvider>
-      <MotionConfig reducedMotion="always">{ui}</MotionConfig>
-    </AtomaProvider>,
-  );
+  return render(<AtomaProvider>{ui}</AtomaProvider>);
 }
 
 describe('Button', () => {
@@ -100,5 +95,31 @@ describe('Button', () => {
       vi.advanceTimersByTime(600);
     });
     expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its accessible name while loading', () => {
+    renderWithTheme(<Button loading>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('data-status', 'loading');
+  });
+
+  it('exposes only the active label when confirmable', () => {
+    renderWithTheme(
+      <Button confirmable confirmLabel="Sure?">
+        Delete
+      </Button>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('button', { name: 'Sure?' })).toBeInTheDocument();
+  });
+
+  it('passes MUI props through', () => {
+    renderWithTheme(
+      <Button variant="outlined" color="error" size="small" href="/remove">
+        Remove
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Remove' });
+    expect(link).toHaveAttribute('href', '/remove');
+    expect(link).toHaveClass('MuiButton-outlined', 'MuiButton-colorError', 'MuiButton-sizeSmall');
   });
 });
