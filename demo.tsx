@@ -44,9 +44,19 @@ function Row({ children }: { children: ReactNode }) {
 
 const palettes: Record<string, AtomaColors | undefined> = {
   default: undefined,
-  violet: { accent: '#7C3AED', base: '#64748B' },
-  green: { accent: '#16A34A', base: '#78716C' },
-  yellow: { accent: '#FACC15' },
+  serce: {
+    background: { light: '#F6F8FB', dark: '#0A0A0A' },
+    primary: '#254A94',
+    secondary: '#516385',
+    accent: '#7C3AED',
+  },
+  ocean: {
+    background: { light: '#EEF6F6', dark: '#061416' },
+    primary: '#0F766E',
+    secondary: '#334155',
+    accent: '#F59E0B',
+  },
+  yellow: { primary: '#FACC15' },
 };
 
 type PaletteProps = {
@@ -95,6 +105,22 @@ function ThemeDemo({ palette, onPaletteChange }: PaletteProps) {
         <Button variant="contained" color="warning">
           Warning
         </Button>
+      </Row>
+      <Row>
+        {['primary', 'secondary', 'accent'].flatMap((name) => [
+          <Typography
+            key={name}
+            sx={{ px: 2, py: 1, bgcolor: `${name}.main`, color: `${name}.contrastText` }}
+          >
+            {name}
+          </Typography>,
+          <Typography
+            key={`${name}-soft`}
+            sx={{ px: 2, py: 1, bgcolor: `${name}.soft`, color: `${name}.softText` }}
+          >
+            {name} soft
+          </Typography>,
+        ])}
       </Row>
       <Typography>
         Body text with a <Link href="#link">link</Link>.{' '}
