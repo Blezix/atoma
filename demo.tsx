@@ -492,6 +492,7 @@ type ModalName = 'form' | 'delete' | 'loading' | 'long';
 function ModalDemo() {
   const [open, setOpen] = useState<ModalName>();
   const [busy, setBusy] = useState(false);
+  const [currency, setCurrency] = useState('PLN');
   const close = () => setOpen(undefined);
 
   const save = () => {
@@ -543,13 +544,7 @@ function ModalDemo() {
         <Stack spacing={2}>
           <Input label="Company" required autoFocus />
           <Input label="Email" type="email" />
-          <Select
-            label="Currency"
-            options={[
-              { value: 'pln', label: 'Złoty' },
-              { value: 'eur', label: 'Euro' },
-            ]}
-          />
+          <Select label="Currency" options={currencies} value={currency} onChange={setCurrency} />
         </Stack>
       </Modal>
       <Modal open={open === 'loading'} onClose={close} title="Client details" loading>
