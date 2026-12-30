@@ -1,6 +1,6 @@
 node_modules/
 dist/
-storybook-static/
+demo-dist/
 *.tsbuildinfo
 .vscode/
 .idea/
