@@ -52,7 +52,7 @@ function isPlainObject(value: unknown): value is PlainObject {
 // createTheme(a, b) merges `b` after the CSS variables are computed, so colors from `b`
 // would miss their channels and contrast text. Merge the options first instead.
 function mergeOptions<T extends object>(base: T, override: object): T {
-  const merged: PlainObject = { ...base };
+  const merged = { ...base } as PlainObject;
   for (const [key, value] of Object.entries(override)) {
     if (value === undefined) continue;
     const current = merged[key];
