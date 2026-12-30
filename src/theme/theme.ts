@@ -2,7 +2,14 @@ import type { ElementType } from 'react';
 import { createTheme, type Theme, type ThemeOptions } from '@mui/material/styles';
 // Adds `vars` and `colorSchemes` to the Theme type.
 import type {} from '@mui/material/themeCssVarsAugmentation';
-import { createColorSchemes, palettes, type AtomaColors } from './colors';
+import {
+  addColorRoles,
+  createPalette,
+  palettes,
+  type AtomaColors,
+  type ColorRoles,
+  type Scheme,
+} from './colors';
 import { COLOR_MODE_ATTRIBUTE } from './constants';
 import { motionPresets, type MotionPresets } from './motion';
 
@@ -17,6 +24,14 @@ declare module '@mui/material/styles' {
   interface ThemeOptions {
     motion?: Partial<MotionPresets>;
   }
+  interface PaletteColor extends ColorRoles {}
+  interface SimplePaletteColorOptions extends Partial<ColorRoles> {}
+  interface Palette {
+    accent: Palette['primary'];
+  }
+  interface PaletteOptions {
+    accent?: PaletteOptions['primary'];
+  }
 }
 
 /**
@@ -27,6 +42,9 @@ export type AtomaThemeOptions = Omit<ThemeOptions, 'palette' | 'cssVariables'>;
 
 /** Gets `href`, so a router link that expects `to` needs a small adapter. */
 export type LinkComponent = ElementType<{ href: string }>;
+
+const paletteColors = ['primary', 'secondary', 'success', 'warning', 'error', 'info'] as const;
+const textColor = (color: string) => `var(--atoma-palette-${color}-text)`;
 
 const baseOptions: ThemeOptions = {
   cssVariables: { cssVarPrefix: 'atoma', colorSchemeSelector: COLOR_MODE_ATTRIBUTE },
@@ -39,6 +57,24 @@ const baseOptions: ThemeOptions = {
     fontFamily: 'var(--atoma-font-family, "IBM Plex Sans"), system-ui, sans-serif',
     fontWeightLight: 400,
     button: { textTransform: 'none' },
+  },
+  // MUI colors links and buttons without a fill with `main`, which can be too light to read.
+  components: {
+    MuiLink: {
+      variants: paletteColors.map((color) => ({
+        props: { color },
+        style: { color: textColor(color) },
+      })),
+    },
+    MuiButton: {
+      variants: paletteColors.map((color) => ({
+        props: { color },
+        style: {
+          '--variant-textColor': textColor(color),
+          '--variant-outlinedColor': textColor(color),
+        },
+      })),
+    },
   },
   motion: motionPresets,
 };
@@ -61,6 +97,17 @@ function mergeOptions<T extends object>(base: T, override: object): T {
   return merged as T;
 }
 
+function withColorRoles(options: ThemeOptions): ThemeOptions {
+  const colorSchemes = { ...options.colorSchemes };
+  for (const name of ['light', 'dark'] satisfies Scheme[]) {
+    const scheme = colorSchemes[name];
+    if (typeof scheme === 'object' && scheme.palette) {
+      colorSchemes[name] = { ...scheme, palette: addColorRoles(scheme.palette, name) };
+    }
+  }
+  return { ...options, colorSchemes };
+}
+
 export type AtomaThemeConfig = {
   colors?: AtomaColors;
   linkComponent?: LinkComponent;
@@ -69,7 +116,12 @@ export type AtomaThemeConfig = {
 
 export function createAtomaTheme({ colors, linkComponent, theme }: AtomaThemeConfig = {}) {
   const options: ThemeOptions = {
-    ...(colors && { colorSchemes: createColorSchemes(colors) }),
+    ...(colors && {
+      colorSchemes: {
+        light: { palette: createPalette(colors, 'light') },
+        dark: { palette: createPalette(colors, 'dark') },
+      },
+    }),
     ...(linkComponent && {
       components: {
         MuiButtonBase: { defaultProps: { LinkComponent: linkComponent } },
@@ -79,5 +131,6 @@ export function createAtomaTheme({ colors, linkComponent, theme }: AtomaThemeCon
   };
 
   // `theme` goes last, so manual values win over the generated ones.
-  return createTheme(mergeOptions(mergeOptions(baseOptions, options), theme ?? {})) as AtomaTheme;
+  const merged = mergeOptions(mergeOptions(baseOptions, options), theme ?? {});
+  return createTheme(withColorRoles(merged)) as AtomaTheme;
 }

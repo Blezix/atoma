@@ -6,6 +6,7 @@ import MuiButton from '@mui/material/Button';
 import { getContrastRatio, useTheme } from '@mui/material/styles';
 import { AtomaProvider } from './AtomaProvider';
 import { AtomaScript } from './AtomaScript';
+import { fromOklch, toOklch } from './oklch';
 import { createAtomaTheme } from './theme';
 import { useColorMode } from './useColorMode';
 
@@ -78,56 +79,88 @@ describe('AtomaScript', () => {
 });
 
 describe('createAtomaTheme', () => {
-  const theme = createAtomaTheme({
-    theme: { colorSchemes: { light: { palette: { primary: { main: '#FACC15' } } } } },
-  });
-
-  it('recomputes colors derived from an override', () => {
-    expect(theme.colorSchemes.light?.palette.primary).toMatchObject({
+  it('derives shades from a color set in theme', () => {
+    const { colorSchemes } = createAtomaTheme({
+      theme: { colorSchemes: { light: { palette: { primary: { main: '#FACC15' } } } } },
+    });
+    expect(colorSchemes.light?.palette.primary).toMatchObject({
       main: '#FACC15',
       mainChannel: '250 204 21',
-      contrastText: 'rgba(0, 0, 0, 0.87)',
+      contrastText: '#0B0B0D',
     });
+    expect(colorSchemes.light?.palette.background.default).toBe('#FAFAFA');
+    expect(colorSchemes.dark?.palette.primary.main).toBe('#FAFAFA');
   });
 
-  it('keeps the other defaults', () => {
-    expect(theme.colorSchemes.light?.palette.background.default).toBe('#FAFAFA');
-    expect(theme.colorSchemes.dark?.palette.primary.main).toBe('#FAFAFA');
-  });
+  it('keeps every color combination readable', () => {
+    const samples = ['#7C3AED', '#FACC15', '#1E3A8A', '#16A34A', '#64748B', '#FFFFFF', '#000000'];
+    const backgrounds = [undefined, '#EEF6F6', '#0E0B16', { light: '#F6F8FB', dark: '#0A0A0A' }];
 
-  it('keeps the accent readable in both modes', () => {
-    for (const accent of ['#7C3AED', '#FACC15', '#1E3A8A', '#FFFFFF', '#000000']) {
-      const { colorSchemes } = createAtomaTheme({ colors: { accent, base: '#64748B' } });
-      for (const scheme of [colorSchemes.light, colorSchemes.dark]) {
-        const { primary, text, background } = scheme!.palette;
-        for (const surface of [background.default, background.paper]) {
-          expect(getContrastRatio(primary.main, surface)).toBeGreaterThanOrEqual(4.5);
-          expect(getContrastRatio(text.secondary, surface)).toBeGreaterThanOrEqual(4.5);
+    for (const background of backgrounds) {
+      for (const color of samples) {
+        const { colorSchemes } = createAtomaTheme({
+          colors: { background, primary: color, secondary: color, accent: color },
+        });
+        for (const scheme of [colorSchemes.light, colorSchemes.dark]) {
+          const { primary, secondary, accent, text, background: surface } = scheme!.palette;
+          for (const role of [primary, secondary, accent]) {
+            expect(getContrastRatio(role.main, role.contrastText)).toBeGreaterThanOrEqual(4.5);
+            expect(getContrastRatio(role.text, surface.default)).toBeGreaterThanOrEqual(4.5);
+            expect(getContrastRatio(role.text, surface.paper)).toBeGreaterThanOrEqual(4.5);
+          }
+          expect(getContrastRatio(text.secondary, surface.default)).toBeGreaterThanOrEqual(4.5);
+          expect(getContrastRatio(text.secondary, surface.paper)).toBeGreaterThanOrEqual(4.5);
         }
       }
     }
   });
 
-  it('uses separate light and dark accents as given', () => {
-    const { colorSchemes } = createAtomaTheme({
-      colors: { accent: { light: '#FACC15', dark: '#7C3AED' } },
-    });
+  it('keeps a light color on buttons and darkens it only as text', () => {
+    const { colorSchemes } = createAtomaTheme({ colors: { primary: '#FACC15' } });
     expect(colorSchemes.light?.palette.primary.main).toBe('#FACC15');
-    expect(colorSchemes.dark?.palette.primary.main).toBe('#7C3AED');
+    expect(colorSchemes.light?.palette.primary.text).not.toBe('#FACC15');
   });
 
-  it('tints neutrals with the base and leaves the accent alone', () => {
-    const { colorSchemes } = createAtomaTheme({ colors: { base: 'hsl(215, 16%, 47%)' } });
-    expect(colorSchemes.light?.palette.divider).not.toBe('#E4E4E7');
-    expect(colorSchemes.light?.palette.primary.main).toBe('#18181B');
-  });
-
-  it('prefers theme over colors', () => {
+  it('uses separate light and dark colors as given', () => {
     const { colorSchemes } = createAtomaTheme({
-      colors: { accent: '#7C3AED' },
+      colors: {
+        background: { light: '#F6F8FB', dark: '#0A0A0A' },
+        primary: { light: '#FACC15', dark: '#254A94' },
+      },
+    });
+    expect(colorSchemes.light?.palette.background.default).toBe('#F6F8FB');
+    expect(colorSchemes.dark?.palette.background.default).toBe('#0A0A0A');
+    expect(colorSchemes.light?.palette.primary.main).toBe('#FACC15');
+    expect(colorSchemes.dark?.palette.primary.main).toBe('#254A94');
+  });
+
+  it('applies a single background to its own mode and only tints the other', () => {
+    const { colorSchemes } = createAtomaTheme({ colors: { background: '#0E0B16' } });
+    expect(colorSchemes.dark?.palette.background.default).toBe('#0E0B16');
+    expect(getContrastRatio(colorSchemes.light!.palette.background.default, '#000')).toBeGreaterThan(15);
+  });
+
+  it('falls back to primary for the accent', () => {
+    const { colorSchemes } = createAtomaTheme({ colors: { primary: '#7C3AED' } });
+    expect(colorSchemes.light?.palette.accent.main).toBe('#7C3AED');
+  });
+
+  it('prefers theme over colors, including the derived shades', () => {
+    const { colorSchemes } = createAtomaTheme({
+      colors: { primary: '#7C3AED' },
       theme: { colorSchemes: { dark: { palette: { primary: { main: '#22D3EE' } } } } },
     });
+    const byHand = createAtomaTheme({ colors: { primary: { light: '#7C3AED', dark: '#22D3EE' } } });
     expect(colorSchemes.light?.palette.primary.main).toBe('#7C3AED');
-    expect(colorSchemes.dark?.palette.primary.main).toBe('#22D3EE');
+    expect(colorSchemes.dark?.palette.primary).toEqual(byHand.colorSchemes.dark?.palette.primary);
+  });
+});
+
+describe('oklch', () => {
+  it('converts there and back', () => {
+    for (const color of ['#7C3AED', '#FACC15', '#18181B', '#FFFFFF', '#000000']) {
+      expect(fromOklch(toOklch(color))).toBe(color);
+    }
+    expect(fromOklch(toOklch('hsl(0, 100%, 50%)'))).toBe('#FF0000');
   });
 });

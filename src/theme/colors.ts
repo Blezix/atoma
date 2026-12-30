@@ -1,35 +1,53 @@
-import {
-  darken,
-  decomposeColor,
-  getContrastRatio,
-  hslToRgb,
-  lighten,
-  type ColorSystemOptions,
-} from '@mui/material/styles';
+import { alpha, getContrastRatio, type PaletteOptions } from '@mui/material/styles';
+import { fromOklch, toOklch } from './oklch';
 
-type Scheme = 'light' | 'dark';
+export type Scheme = 'light' | 'dark';
 
-/** Hex, or `rgb()` / `hsl()` with commas. One color for both modes, or one for each. */
+/**
+ * Hex, or `rgb()` / `hsl()` with commas. One color is adapted to both modes,
+ * separate `light` and `dark` colors are used as given.
+ */
 export type ColorValue = string | Record<Scheme, string>;
 
 export type AtomaColors = {
-  /**
-   * Buttons, links and selection. A single color is lightened or darkened where it would be
-   * unreadable, separate `light` and `dark` colors are used as given.
-   */
+  /** Page background. Surfaces, borders and text colors are derived from it. */
+  background?: ColorValue;
+  /** Main actions, links and selection. */
+  primary?: ColorValue;
+  /** Quieter actions. */
+  secondary?: ColorValue;
+  /** Highlights. Falls back to `primary`. */
   accent?: ColorValue;
-  /** Tint of the grays: backgrounds, borders and text. Its lightness is ignored. */
-  base?: ColorValue;
+};
+
+export type ColorRoles = {
+  /** The color as text on the page or a surface. `main` alone may be unreadable there. */
+  text: string;
+  /** Subtle fill. */
+  soft: string;
+  /** Text on `soft`. */
+  softText: string;
+  border: string;
 };
 
 const MIN_CONTRAST = 4.5;
-const MAX_TINT = 0.3;
+const NEUTRAL_CHROMA = 0.03;
+const colorKeys = [
+  'primary',
+  'secondary',
+  'accent',
+  'success',
+  'warning',
+  'error',
+  'info',
+] as const;
 
 export const palettes = {
   light: {
     contrastThreshold: MIN_CONTRAST,
     primary: { main: '#18181B' },
     secondary: { main: '#52525B' },
+    accent: { main: '#18181B' },
     success: { main: '#15803D' },
     warning: { main: '#B45309' },
     error: { main: '#DC2626' },
@@ -42,6 +60,7 @@ export const palettes = {
     contrastThreshold: MIN_CONTRAST,
     primary: { main: '#FAFAFA' },
     secondary: { main: '#A1A1AA' },
+    accent: { main: '#FAFAFA' },
     success: { main: '#4ADE80' },
     warning: { main: '#FBBF24' },
     error: { main: '#F87171' },
@@ -52,67 +71,98 @@ export const palettes = {
   },
 };
 
-function toHsl(color: string) {
-  const { type, values } = decomposeColor(color);
-  if (type.startsWith('hsl')) {
-    return { hue: values[0], saturation: values[1] / 100, lightness: values[2] / 100 };
+function resolveBackground(background: ColorValue, scheme: Scheme) {
+  if (typeof background === 'object') return background[scheme];
+
+  const { l, c, h } = toOklch(background);
+  const ownScheme = l < 0.5 ? 'dark' : 'light';
+  if (scheme === ownScheme) return background;
+
+  // The other mode keeps only the tint.
+  const { l: defaultLightness } = toOklch(palettes[scheme].background.default);
+  return fromOklch({ l: defaultLightness, c: Math.min(c, 0.025), h });
+}
+
+function resolveMain(color: ColorValue, scheme: Scheme) {
+  if (typeof color === 'object') return color[scheme];
+  if (scheme === 'light') return color;
+
+  const { l, c, h } = toOklch(color);
+  if (c < NEUTRAL_CHROMA) return fromOklch({ l: 0.95, c, h });
+  return l < 0.62 ? fromOklch({ l: 0.7, c: Math.min(c * 1.05, 0.22), h }) : color;
+}
+
+function createNeutrals(background: string, scheme: Scheme) {
+  const { l, c, h } = toOklch(background);
+  const chroma = Math.min(c, 0.025);
+  const neutral = (lightness: number, amount = 1) =>
+    fromOklch({ l: lightness, c: chroma * amount, h });
+
+  if (scheme === 'dark') {
+    return {
+      background: { default: background, paper: neutral(l + 0.045) },
+      text: { primary: neutral(0.97, 0.5), secondary: neutral(0.77) },
+      divider: neutral(l + 0.11),
+    };
   }
 
-  const [r, g, b] = values.map((value) => value / 255);
-  const max = Math.max(r, g, b);
-  const delta = max - Math.min(r, g, b);
-  const lightness = max - delta / 2;
-  if (delta === 0) return { hue: 0, saturation: 0, lightness };
-
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  let hue = (r - g) / delta + 4;
-  if (max === r) hue = (g - b) / delta;
-  else if (max === g) hue = (b - r) / delta + 2;
-  return { hue: (hue * 60 + 360) % 360, saturation, lightness };
+  return {
+    background: {
+      default: background,
+      paper: l > 0.97 ? '#FFFFFF' : neutral(Math.min(0.997, l + 0.035), 0.4),
+    },
+    text: { primary: neutral(0.2, 1.2), secondary: neutral(0.44) },
+    divider: neutral(l - 0.085, 1.2),
+  };
 }
 
-function tint(neutral: string, base: string) {
-  const { hue, saturation } = toHsl(base);
-  const { lightness } = toHsl(neutral);
-  return hslToRgb(`hsl(${hue}, ${Math.min(saturation, MAX_TINT) * 100}%, ${lightness * 100}%)`);
+export function createPalette(colors: AtomaColors, scheme: Scheme): PaletteOptions {
+  const { background, primary, secondary, accent = primary } = colors;
+
+  return {
+    ...(background && createNeutrals(resolveBackground(background, scheme), scheme)),
+    ...(primary && { primary: { main: resolveMain(primary, scheme) } }),
+    ...(secondary && { secondary: { main: resolveMain(secondary, scheme) } }),
+    ...(accent && { accent: { main: resolveMain(accent, scheme) } }),
+  };
 }
 
-function ensureContrast(color: string, surfaces: string[], scheme: Scheme) {
-  const adjust = scheme === 'dark' ? lighten : darken;
-  let result = color;
-  for (let amount = 0.025; amount <= 1; amount += 0.025) {
-    if (surfaces.every((surface) => getContrastRatio(result, surface) >= MIN_CONTRAST)) break;
-    result = adjust(color, amount);
+function createRoles(main: string, surfaces: string[], scheme: Scheme) {
+  const { l, c, h } = toOklch(main);
+  const dark = scheme === 'dark';
+  const neutral = c < NEUTRAL_CHROMA;
+  const whiteText = getContrastRatio(main, '#FFFFFF') >= getContrastRatio(main, '#0B0B0D');
+  const readable = surfaces.every((surface) => getContrastRatio(main, surface) >= MIN_CONTRAST);
+
+  const softText = dark
+    ? fromOklch({ l: neutral ? 0.92 : 0.84, c: Math.min(c, 0.13), h })
+    : fromOklch({ l: Math.min(l, 0.44), c, h });
+  const hoverLightness = dark ? l + (l > 0.9 ? -0.08 : 0.06) : Math.max(l - 0.07, 0.08);
+
+  return {
+    contrastText: whiteText ? '#FFFFFF' : '#0B0B0D',
+    // MUI uses `dark` as the hover color in both modes.
+    dark: fromOklch({ l: hoverLightness, c, h }),
+    text: readable ? main : softText,
+    soft: dark
+      ? alpha(main, neutral ? 0.1 : 0.16)
+      : fromOklch({ l: 0.955, c: Math.min(c * 0.32, 0.04), h }),
+    softText,
+    border: dark ? alpha(main, 0.34) : fromOklch({ l: 0.86, c: Math.min(c * 0.5, 0.08), h }),
+  };
+}
+
+/** Fills in the shades missing from each color, so it also covers colors set by hand in `theme`. */
+export function addColorRoles(palette: PaletteOptions, scheme: Scheme): PaletteOptions {
+  const { background } = { ...palettes[scheme], ...palette };
+  const surfaces = [background?.default, background?.paper].filter((color) => color !== undefined);
+
+  const result = { ...palette };
+  for (const key of colorKeys) {
+    const color = palette[key];
+    if (color && 'main' in color && color.main) {
+      result[key] = { ...createRoles(color.main, surfaces, scheme), ...color };
+    }
   }
   return result;
-}
-
-function createColorScheme({ accent, base }: AtomaColors, scheme: Scheme): ColorSystemOptions {
-  const { background, text, secondary, divider } = palettes[scheme];
-  const baseColor = typeof base === 'object' ? base[scheme] : base;
-  const neutral = (color: string) => (baseColor ? tint(color, baseColor) : color);
-
-  const surfaces = { default: neutral(background.default), paper: neutral(background.paper) };
-  const readable = (color: string) => ensureContrast(color, Object.values(surfaces), scheme);
-
-  return {
-    palette: {
-      ...(accent && {
-        primary: { main: typeof accent === 'object' ? accent[scheme] : readable(accent) },
-      }),
-      ...(baseColor && {
-        secondary: { main: readable(neutral(secondary.main)) },
-        background: surfaces,
-        text: { primary: neutral(text.primary), secondary: readable(neutral(text.secondary)) },
-        divider: neutral(divider),
-      }),
-    },
-  };
-}
-
-export function createColorSchemes(colors: AtomaColors) {
-  return {
-    light: createColorScheme(colors, 'light'),
-    dark: createColorScheme(colors, 'dark'),
-  };
 }
