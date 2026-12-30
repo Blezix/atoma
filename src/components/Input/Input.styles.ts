@@ -1,9 +1,6 @@
 import InputBase from '@mui/material/InputBase';
 import { styled } from '@mui/material/styles';
 
-const accent = (percent: number) =>
-  `color-mix(in srgb, var(--field-accent) ${percent}%, transparent)`;
-
 export const Field = styled(InputBase)({
   '--field-height': '38px',
   '--field-accent': 'var(--atoma-palette-primary-text)',
@@ -14,7 +11,7 @@ export const Field = styled(InputBase)({
   border: '1px solid var(--atoma-palette-divider)',
   borderRadius: 'var(--atoma-shape-borderRadius)',
   backgroundColor: 'var(--atoma-palette-background-paper)',
-  transition: 'border-color .12s, box-shadow .15s',
+  transition: 'border-color .12s',
   '&[data-size="small"]': { '--field-height': '32px', fontSize: '0.8125rem' },
   '&[data-size="large"]': { '--field-height': '44px', fontSize: '0.9375rem' },
   // iOS zooms the page in when a focused field has text below 16px.
@@ -22,9 +19,11 @@ export const Field = styled(InputBase)({
   '&:hover:not(.Mui-disabled)': {
     borderColor: 'color-mix(in srgb, var(--atoma-palette-text-primary) 35%, transparent)',
   },
-  '&.Mui-error': { '--field-accent': 'var(--atoma-palette-error-text)' },
-  '&.Mui-error, &.Mui-focused': { '&&': { borderColor: 'var(--field-accent)' } },
-  '&.Mui-focused': { boxShadow: `0 0 0 3px ${accent(20)}` },
+  '&.Mui-error': {
+    '--field-accent': 'var(--atoma-palette-error-text)',
+    '&&': { borderColor: 'color-mix(in srgb, var(--field-accent) 55%, transparent)' },
+  },
+  '&.Mui-focused': { '&&&': { borderColor: 'var(--field-accent)' } },
   '&.Mui-disabled': { backgroundColor: 'var(--atoma-palette-action-hover)' },
   '& .MuiInputBase-input': {
     boxSizing: 'border-box',

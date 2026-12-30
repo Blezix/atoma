@@ -1,26 +1,15 @@
 'use client';
 
-import { forwardRef, useState, type MouseEvent } from 'react';
+import { forwardRef, useId, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import MuiCard from '@mui/material/Card';
-import CardHeader from '@mui/material/CardHeader';
-import CardContent from '@mui/material/CardContent';
 import CardActions from '@mui/material/CardActions';
-import IconButton from '@mui/material/IconButton';
-import Skeleton from '@mui/material/Skeleton';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { LoadingProvider, useLoading } from '../../context/LoadingContext';
-import { Slot } from '../../utils/Slot';
-import { AnimateHeight } from '../../primitives/AnimateHeight';
+import { useChanged } from '../../hooks/useChanged';
+import { Content, Header } from '../Card/Card.parts';
+import { Body, BodyInner, Toggle } from './CollapsibleCard.styles';
 import type { CollapsibleCardProps } from './CollapsibleCard.types';
-
-const contentSkeletonFallback = (
-  <>
-    <Skeleton variant="text" />
-    <Skeleton variant="text" />
-    <Skeleton variant="text" width="60%" />
-  </>
-);
 
 export const CollapsibleCard = forwardRef<HTMLDivElement, CollapsibleCardProps>(
   function CollapsibleCard(
@@ -41,10 +30,14 @@ export const CollapsibleCard = forwardRef<HTMLDivElement, CollapsibleCardProps>(
   ) {
     const ctxLoading = useLoading();
     const loading = loadingProp ?? ctxLoading ?? false;
-    const reduced = useReducedMotion();
+    const id = useId();
 
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     const expanded = expandedProp ?? internalExpanded;
+    const toggled = useChanged(expanded);
+    // Content mounts on the first expand. Later it is only hidden, so typed text survives.
+    const [mounted, setMounted] = useState(expanded);
+    if (expanded && !mounted) setMounted(true);
 
     const toggle = () => {
       if (loading) return;
@@ -53,67 +46,58 @@ export const CollapsibleCard = forwardRef<HTMLDivElement, CollapsibleCardProps>(
     };
 
     const chevron = (
-      <IconButton
+      // Named after the card title, so there is no text to translate.
+      <Toggle
         aria-expanded={expanded}
-        aria-label={expanded ? 'Collapse' : 'Expand'}
+        aria-controls={mounted ? `${id}-body` : undefined}
+        aria-labelledby={title != null ? `${id}-title` : undefined}
+        aria-label={title != null ? undefined : expanded ? 'Collapse' : 'Expand'}
         disabled={loading}
+        disableRipple
         onClick={(event: MouseEvent) => {
           // Header click also toggles — don't fire twice.
           event.stopPropagation();
           toggle();
         }}
       >
-        <motion.span
-          style={{ display: 'inline-flex' }}
-          animate={{ rotate: expanded ? 180 : 0 }}
-          transition={{ duration: reduced ? 0 : 0.2 }}
-        >
-          <ChevronDown />
-        </motion.span>
-      </IconButton>
+        <ChevronDown />
+      </Toggle>
     );
 
     return (
       <MuiCard {...rest} ref={ref} aria-busy={loading || undefined}>
         <LoadingProvider loading={loading}>
-          <Slot
+          <Header
             loading={loading}
-            skeleton={
-              <CardHeader
-                avatar={
-                  avatar != null ? (
-                    <Skeleton variant="circular" width={40} height={40} />
-                  ) : undefined
-                }
-                action={<Skeleton variant="circular" width={32} height={32} />}
-                title={title != null ? <Skeleton variant="text" width="45%" /> : undefined}
-                subheader={subheader != null ? <Skeleton variant="text" width="30%" /> : undefined}
-              />
-            }
-          >
-            <CardHeader
-              avatar={avatar}
-              action={chevron}
-              title={title}
-              subheader={subheader}
-              onClick={toggle}
-              sx={{ cursor: loading ? undefined : 'pointer' }}
-            />
-          </Slot>
-          <AnimateHeight open={expanded}>
-            {children != null &&
-              (contentSkeleton === null ? (
-                <CardContent>{children}</CardContent>
-              ) : (
-                <Slot
-                  loading={loading}
-                  skeleton={<CardContent>{contentSkeleton ?? contentSkeletonFallback}</CardContent>}
-                >
-                  <CardContent>{children}</CardContent>
-                </Slot>
-              ))}
-            {actions != null && <CardActions>{actions}</CardActions>}
-          </AnimateHeight>
+            title={title}
+            subheader={subheader}
+            avatar={avatar}
+            action={chevron}
+            actionSize={32}
+            onClick={toggle}
+            slotProps={{ title: { id: `${id}-title` } }}
+            sx={{ cursor: 'pointer' }}
+          />
+          {mounted && (
+            <Body
+              id={`${id}-body`}
+              data-open={expanded}
+              data-animate={toggled || undefined}
+              onInvalidCapture={() => {
+                // The browser can only point at an invalid field that is visible right away.
+                if (!expanded) flushSync(toggle);
+              }}
+            >
+              <BodyInner>
+                {children != null && (
+                  <Content loading={loading} skeleton={contentSkeleton} divided>
+                    {children}
+                  </Content>
+                )}
+                {actions != null && <CardActions>{actions}</CardActions>}
+              </BodyInner>
+            </Body>
+          )}
         </LoadingProvider>
       </MuiCard>
     );
