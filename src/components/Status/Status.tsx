@@ -1,17 +1,12 @@
 'use client';
 
-import { forwardRef, type MouseEvent } from 'react';
+import { forwardRef } from 'react';
 import Skeleton from '@mui/material/Skeleton';
 import { useLoading } from '../../context/LoadingContext';
+import { showCutText } from '../../utils/showCutText';
 import { Dot, Root, Text } from './Status.styles';
 import { getTone } from './tone';
 import type { StatusProps } from './Status.types';
-
-// Native tooltip with the full text, only when it does not fit.
-const showCutText = ({ currentTarget }: MouseEvent<HTMLElement>) => {
-  const cut = currentTarget.scrollWidth > currentTarget.clientWidth;
-  currentTarget.title = cut ? (currentTarget.textContent ?? '') : '';
-};
 
 export const Status = forwardRef<HTMLSpanElement, StatusProps>(function Status(
   { children, color, variant = 'plain', loading: loadingProp, style, ...rest },

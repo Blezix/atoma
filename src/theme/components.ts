@@ -97,6 +97,34 @@ export const components: ThemeOptions['components'] = {
     },
   },
   MuiDialogActions: { styleOverrides: { root: { padding: '12px 16px' } } },
+  MuiMenu: {
+    styleOverrides: {
+      paper: {
+        minWidth: 180,
+        marginTop: 4,
+        backgroundImage: 'none',
+        border: '1px solid var(--atoma-palette-divider)',
+        borderRadius: 'calc(var(--atoma-shape-borderRadius) + 2px)',
+        boxShadow: '0 12px 32px -8px rgba(0, 0, 0, .28)',
+      },
+      list: { padding: 4 },
+    },
+  },
+  MuiMenuItem: {
+    defaultProps: { disableRipple: true },
+    styleOverrides: {
+      root: {
+        gap: 10,
+        padding: '6px 10px',
+        borderRadius: 'var(--atoma-shape-borderRadius)',
+        fontSize: '0.8125rem',
+        lineHeight: 1.4,
+        // Twice, because MUI resets the height on wider screens.
+        '&&': { minHeight: 34, '@media (pointer: coarse)': { minHeight: 44 } },
+        '& > svg': { flexShrink: 0, width: 16, height: 16 },
+      },
+    },
+  },
   MuiButton: {
     defaultProps: { disableRipple: true },
     variants: [

@@ -1,18 +1,38 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Link from '@mui/material/Link';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { Copy, Download, EllipsisVertical, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import {
+  BookOpen,
+  Copy,
+  Download,
+  EllipsisVertical,
+  FileText,
+  House,
+  LogOut,
+  Pencil,
+  Plus,
+  Search,
+  Settings,
+  Trash2,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import {
   AnimateHeight,
+  AppLayout,
   AtomaProvider,
   Button,
   Card,
   CollapsibleCard,
+  ColorModeButton,
   ConfirmModal,
   FadeIn,
   IconButton,
@@ -22,8 +42,10 @@ import {
   Select,
   SlideIn,
   Status,
+  notify,
   useColorMode,
   type AtomaColors,
+  type SidebarGroup,
 } from './src';
 
 const image = 'https://picsum.photos/seed/atoma/600/300';
@@ -500,6 +522,7 @@ function ModalDemo() {
     setTimeout(() => {
       setBusy(false);
       close();
+      notify.success('Done');
     }, 1500);
   };
 
@@ -577,6 +600,166 @@ function ModalDemo() {
   );
 }
 
+function NotifyDemo() {
+  const [run, setRun] = useState(1);
+
+  return (
+    <Section title="notify">
+      <Row>
+        <Button variant="outlined" onClick={() => notify.success('Changes saved')}>
+          Success
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() =>
+            notify.error('Could not save', { description: 'No connection. Try again in a moment.' })
+          }
+        >
+          Error
+        </Button>
+        <Button variant="outlined" onClick={() => notify.warning('3 contracts end this week')}>
+          Warning
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => notify.info('A new version is ready', { duration: null })}
+        >
+          Info, stays open
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setRun(run + 1);
+            notify.success(`Deleted client ${run}`, {
+              action: { label: 'Undo', onClick: () => notify.info(`Restored client ${run}`) },
+            });
+          }}
+        >
+          With undo
+        </Button>
+        <Button onClick={() => notify.close()}>Close all</Button>
+      </Row>
+    </Section>
+  );
+}
+
+// The demo has no router, so the addresses live in the hash.
+const menu: SidebarGroup[] = [
+  { items: [{ label: 'Dashboard', icon: <House />, href: '#/', match: '/' }] },
+  {
+    label: 'CRM',
+    items: [
+      { label: 'Clients', icon: <Users />, href: '#/clients', match: '/clients', badge: 12 },
+      {
+        label: 'Contracts and long documents',
+        icon: <FileText />,
+        href: '#/contracts',
+        match: '/contracts',
+      },
+      {
+        label: 'Dictionaries',
+        icon: <BookOpen />,
+        items: [
+          { label: 'Statuses', href: '#/statuses', match: '/statuses' },
+          { label: 'Departments', href: '#/departments', match: '/departments', badge: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    label: 'Admin',
+    items: [{ label: 'Settings', icon: <Settings />, href: '#/settings', match: '/settings' }],
+  },
+  { label: 'Empty, so not shown', items: [false] },
+];
+
+function UserMenu() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const close = () => setAnchor(null);
+
+  return (
+    <>
+      <IconButton
+        icon={<User />}
+        label="Account"
+        aria-haspopup="menu"
+        aria-expanded={anchor !== null}
+        onClick={(event) => setAnchor(event.currentTarget)}
+      />
+      <Menu anchorEl={anchor} open={anchor !== null} onClose={close}>
+        <MenuItem onClick={close}>
+          <Settings /> Settings
+        </MenuItem>
+        <MenuItem onClick={close}>
+          <LogOut /> Log out
+        </MenuItem>
+      </Menu>
+    </>
+  );
+}
+
+function AppLayoutDemo({ loading }: { loading: boolean }) {
+  const [path, setPath] = useState('/clients/12');
+
+  useEffect(() => {
+    const update = () => {
+      if (location.hash.startsWith('#/')) setPath(location.hash.slice(1));
+    };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+
+  return (
+    <Section title="AppLayout, Sidebar, ColorModeButton">
+      {/* In an app the page itself scrolls and the menu is as tall as the window. */}
+      <Box sx={{ height: 580, overflow: 'auto', border: 1, borderColor: 'divider' }}>
+        <AppLayout
+          sx={{ minHeight: '100%' }}
+          sidebar={{
+            sx: { height: 578 },
+            loading,
+            path,
+            groups: menu,
+            header: (small) => <Typography noWrap>{small ? 'A' : 'Atoma CRM'}</Typography>,
+            footer: (small) => (
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                <Avatar sx={{ width: 38, height: 38 }}>JK</Avatar>
+                {!small && <Typography noWrap>Jan Kowalski</Typography>}
+              </Stack>
+            ),
+          }}
+          topbar={{
+            start: (
+              <Input
+                aria-label="Search"
+                size="small"
+                placeholder="Search clients, contracts…"
+                start={<Search />}
+                sx={{ maxWidth: 280 }}
+              />
+            ),
+            end: (
+              <>
+                <ColorModeButton />
+                <UserMenu />
+              </>
+            ),
+          }}
+        >
+          <Stack spacing={2}>
+            <Typography>Current page: {path}</Typography>
+            {Array.from({ length: 12 }, (_, i) => (
+              <Card key={i} title={`Card ${i + 1}`}>
+                The bar and the menu stay in place while the page scrolls.
+              </Card>
+            ))}
+          </Stack>
+        </AppLayout>
+      </Box>
+    </Section>
+  );
+}
+
 function PrimitivesDemo() {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(true);
@@ -625,6 +808,8 @@ function Demo(props: PaletteProps) {
         <CollapsibleCardDemo loading={loading} />
         <StatusDemo loading={loading} />
         <ModalDemo />
+        <NotifyDemo />
+        <AppLayoutDemo loading={loading} />
         <PrimitivesDemo />
       </Stack>
     </Container>
