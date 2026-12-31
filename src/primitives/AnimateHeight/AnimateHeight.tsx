@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useMotionTransition, type PrimitiveProps } from '../shared';
 
 export type AnimateHeightProps = Pick<
@@ -20,10 +20,9 @@ export function AnimateHeight({
   disabled = false,
   className,
 }: AnimateHeightProps): ReactNode {
-  const reduced = useReducedMotion();
   const transition = useMotionTransition(easing, duration, delay);
 
-  if (disabled || reduced) {
+  if (disabled) {
     return open ? <div className={className}>{children}</div> : null;
   }
 

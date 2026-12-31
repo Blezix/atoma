@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useMotionTransition, type PrimitiveProps } from '../shared';
 
 export type FadeInProps = PrimitiveProps;
@@ -15,10 +15,9 @@ export function FadeIn({
   disabled = false,
   className,
 }: FadeInProps) {
-  const reduced = useReducedMotion();
   const transition = useMotionTransition(easing, duration, delay);
 
-  if (disabled || reduced) {
+  if (disabled) {
     return <div className={className}>{children}</div>;
   }
 

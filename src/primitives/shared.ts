@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Transition } from 'framer-motion';
+import { useReducedMotion, type Transition } from 'framer-motion';
 import { useTheme } from '@mui/material/styles';
 import type { AtomaTheme } from '../theme/theme';
 import { resolveTransition, type EasingName } from '../theme/motion';
@@ -23,6 +23,11 @@ export function useMotionTransition(
   delay: number | undefined,
 ): Transition {
   const theme = useTheme<AtomaTheme>();
+  // The server does not know this setting. Different markup would not hydrate and could leave
+  // the content invisible, so only the time changes.
+  const reduced = useReducedMotion();
+  if (reduced) return { duration: 0 };
+
   const base = resolveTransition(easing, duration, theme.motion);
   return delay !== undefined ? { ...base, delay } : base;
 }
