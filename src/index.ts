@@ -9,6 +9,10 @@ export {
   Modal,
   ConfirmModal,
   Status,
+  notify,
+  Sidebar,
+  AppLayout,
+  ColorModeButton,
 } from './components';
 export type {
   ButtonProps,
@@ -32,6 +36,20 @@ export type {
   StatusProps,
   StatusOwnProps,
   StatusPaletteColor,
+  NotifyColor,
+  NotifyFunction,
+  NotifyOptions,
+  SidebarProps,
+  SidebarOwnProps,
+  SidebarGroup,
+  SidebarItem,
+  SidebarLink,
+  SidebarSlot,
+  AppLayoutProps,
+  AppLayoutOwnProps,
+  AppLayoutSidebar,
+  AppLayoutTopbar,
+  ColorModeButtonProps,
 } from './components';
 
 // Primitives
