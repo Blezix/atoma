@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -34,6 +34,7 @@ import {
   CollapsibleCard,
   ColorModeButton,
   ConfirmModal,
+  DataTable,
   FadeIn,
   IconButton,
   Input,
@@ -45,6 +46,9 @@ import {
   notify,
   useColorMode,
   type AtomaColors,
+  type DataTableColumn,
+  type DataTableColumnConfig,
+  type DataTableSort,
   type SidebarGroup,
 } from './src';
 
@@ -760,6 +764,152 @@ function AppLayoutDemo({ loading }: { loading: boolean }) {
   );
 }
 
+const contractStatuses = [
+  { name: 'Draft', color: 'info' },
+  { name: 'Signed', color: 'success' },
+  { name: 'Overdue', color: 'error' },
+];
+
+const contracts = Array.from({ length: 47 }, (_, i) => ({
+  id: i + 1,
+  client: i === 2 ? 'Cooperative of long names and even longer descriptions' : users[i % 10].name,
+  city: ['Gdańsk', 'Kraków', 'Poznań'][i % 3],
+  status: contractStatuses[(i * 7) % 3],
+  value: 1200 + ((i * 7919) % 48000),
+  owner: users[(i * 3) % 10],
+  signed: `2026-${String((i % 12) + 1).padStart(2, '0')}-14`,
+}));
+
+type Contract = (typeof contracts)[number];
+
+const contractColumns: DataTableColumn<Contract>[] = [
+  { id: 'client', header: 'Client', cell: (c) => c.client, sortable: true, width: 260 },
+  { id: 'city', header: 'City', cell: (c) => c.city, sortable: true, phone: false },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: (c) => <Status color={c.status.color}>{c.status.name}</Status>,
+  },
+  {
+    id: 'value',
+    header: 'Value',
+    cell: (c) => `${c.value.toLocaleString('en')} PLN`,
+    sortable: true,
+    align: 'right',
+    hideable: false,
+  },
+  { id: 'number', header: 'Number', cell: (c) => `C/${c.id}/2026`, defaultHidden: true },
+  { id: 'signed', header: 'Signed on', cell: (c) => c.signed, defaultHidden: true },
+  { id: 'owner', header: 'Owner', cell: (c) => c.owner.name, defaultHidden: true },
+  { id: 'email', header: 'Owner email', cell: (c) => c.owner.email, defaultHidden: true },
+];
+
+function DataTableDemo({ loading }: { loading: boolean }) {
+  const [rows, setRows] = useState(contracts);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [sort, setSort] = useState<DataTableSort | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [columnConfig, setColumnConfig] = useState<DataTableColumnConfig>();
+  const [toDelete, setToDelete] = useState<Contract | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // A server would do this.
+  const found = useMemo(() => {
+    const result = rows.filter((c) => c.client.toLowerCase().includes(search.toLowerCase()));
+    if (!sort) return result;
+    const key = sort.id as 'client' | 'city' | 'value';
+    const direction = sort.desc ? -1 : 1;
+    return result.sort(
+      (a, b) => direction * String(a[key]).localeCompare(String(b[key]), 'pl', { numeric: true }),
+    );
+  }, [rows, search, sort]);
+
+  return (
+    <Section title="DataTable">
+      <DataTable
+        label="Contracts"
+        rows={loading ? [] : found.slice((page - 1) * pageSize, page * pageSize)}
+        getRowId={(c) => c.id}
+        columns={contractColumns}
+        columnConfig={columnConfig}
+        onColumnConfigChange={setColumnConfig}
+        total={loading ? 0 : found.length}
+        page={page}
+        pageSize={pageSize}
+        pageSizeOptions={[10, 25, 50]}
+        onPageChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
+        selected={selected}
+        onSelectedChange={setSelected}
+        rowHref={(c) => `#/contracts/${c.id}`}
+        rowActions={(c) => [
+          { label: 'Copy number', icon: <Copy />, onClick: () => notify.success(`Copied ${c.id}`) },
+          { label: 'Delete', icon: <Trash2 />, onClick: () => setToDelete(c) },
+        ]}
+        loading={loading || refreshing}
+        empty="No contracts match the search"
+        toolbar={
+          <>
+            <Input
+              aria-label="Search contracts"
+              size="small"
+              placeholder="Search…"
+              start={<Search />}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              sx={{ maxWidth: 220 }}
+            />
+            <Button variant="outlined" size="small" onClick={() => setRefreshing((v) => !v)}>
+              {refreshing ? 'Finish refreshing' : 'Refresh'}
+            </Button>
+            {selected.length > 0 && (
+              <Typography variant="body2" sx={{ ml: 'auto' }}>
+                {selected.length} selected
+              </Typography>
+            )}
+          </>
+        }
+      />
+      <DataTable
+        label="Users"
+        rows={users.slice(0, 3)}
+        getRowId={(user) => user.id}
+        columns={[
+          { id: 'name', header: 'Name', cell: (user) => user.name },
+          { id: 'email', header: 'Email', cell: (user) => user.email },
+        ]}
+        sx={{ maxWidth: 480 }}
+      />
+      <ConfirmModal
+        open={toDelete !== null}
+        onClose={() => setToDelete(null)}
+        title="Delete contract?"
+        confirmLabel="Delete"
+        color="error"
+        onConfirm={() => {
+          setRows((all) => all.filter((c) => c !== toDelete));
+          setSelected((ids) => ids.filter((id) => id !== toDelete?.id));
+          setToDelete(null);
+        }}
+      >
+        {toDelete?.client} · {toDelete?.value} PLN
+      </ConfirmModal>
+    </Section>
+  );
+}
+
 function PrimitivesDemo() {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(true);
@@ -810,6 +960,7 @@ function Demo(props: PaletteProps) {
         <ModalDemo />
         <NotifyDemo />
         <AppLayoutDemo loading={loading} />
+        <DataTableDemo loading={loading} />
         <PrimitivesDemo />
       </Stack>
     </Container>

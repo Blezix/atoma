@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useMotionTransition, type PrimitiveProps } from '../shared';
 
 export type SlideDirection = 'top' | 'bottom' | 'left' | 'right';
@@ -35,10 +35,9 @@ export function SlideIn({
   disabled = false,
   className,
 }: SlideInProps) {
-  const reduced = useReducedMotion();
   const transition = useMotionTransition(easing, duration, delay);
 
-  if (disabled || reduced) {
+  if (disabled) {
     return <div className={className}>{children}</div>;
   }
 
