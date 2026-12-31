@@ -125,6 +125,30 @@ export const components: ThemeOptions['components'] = {
       },
     },
   },
+  MuiCheckbox: {
+    defaultProps: { disableRipple: true },
+    styleOverrides: {
+      root: {
+        '&:hover': { backgroundColor: 'transparent' },
+        '&.Mui-focusVisible > svg': {
+          outline: '2px solid var(--atoma-palette-primary-text)',
+          borderRadius: 'var(--atoma-shape-borderRadius)',
+        },
+      },
+    },
+  },
+  MuiPagination: { defaultProps: { shape: 'rounded' } },
+  MuiPaginationItem: {
+    styleOverrides: {
+      root: {
+        '&.Mui-selected, &.Mui-selected:hover': {
+          color: 'var(--atoma-palette-primary-softText)',
+          backgroundColor: 'var(--atoma-palette-primary-soft)',
+        },
+        '&.Mui-focusVisible': { outline: '2px solid var(--atoma-palette-primary-text)' },
+      },
+    },
+  },
   MuiButton: {
     defaultProps: { disableRipple: true },
     variants: [

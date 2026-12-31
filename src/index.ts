@@ -13,6 +13,7 @@ export {
   Sidebar,
   AppLayout,
   ColorModeButton,
+  DataTable,
 } from './components';
 export type {
   ButtonProps,
@@ -50,6 +51,12 @@ export type {
   AppLayoutSidebar,
   AppLayoutTopbar,
   ColorModeButtonProps,
+  DataTableAction,
+  DataTableColumn,
+  DataTableColumnConfig,
+  DataTableProps,
+  DataTableRowId,
+  DataTableSort,
 } from './components';
 
 // Primitives

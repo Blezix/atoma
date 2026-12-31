@@ -36,3 +36,12 @@ export type {
 } from './AppLayout';
 export { ColorModeButton } from './ColorModeButton';
 export type { ColorModeButtonProps } from './ColorModeButton';
+export { DataTable } from './DataTable';
+export type {
+  DataTableAction,
+  DataTableColumn,
+  DataTableColumnConfig,
+  DataTableProps,
+  DataTableRowId,
+  DataTableSort,
+} from './DataTable';
